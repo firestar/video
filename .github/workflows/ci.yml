@@ -53,7 +53,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             backend/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('backend/Cargo.lock') }}
+          # cargo run from backend/ resolves the root workspace, so the root Cargo.lock is authoritative.
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
 
       - name: Build
         working-directory: backend

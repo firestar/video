@@ -27,7 +27,8 @@ tokio = { version = "1", features = ["full"] }
 tokio-stream = "0.1"
 futures = "0.3"
 bytes = "1"
-sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "json", "migrate", "macros", "uuid"] }
+# 0.9: drops rsa 0.9 (RUSTSEC-2023-0071) and allows libsqlite3-sys 0.39 (RUSTSEC-2026-0459) in the lockfile.
+sqlx = { version = "0.9", features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "json", "migrate", "macros", "uuid"] }
 # sqlx (macros enables offline cache deserialization)
 
 # serde

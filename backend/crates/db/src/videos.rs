@@ -176,7 +176,8 @@ pub async fn find_by_id_all(
         r#"SELECT * FROM videos WHERE id = ANY(ARRAY[{}])"#,
         placeholders
     );
-    let mut q = sqlx::query_as(sql.as_str());
+    // Audited: only `$n` placeholders are interpolated; ids are bound.
+    let mut q = sqlx::query_as(sqlx::AssertSqlSafe(sql));
     for id in ids {
         q = q.bind(*id);
     }
@@ -302,7 +303,8 @@ pub async fn list_public(
         ORDER BY {order_by}
         LIMIT $1 OFFSET $2"#
     );
-    sqlx::query_as(sql.as_str())
+    // Audited: `order_by` is one of two fixed literals; limit/offset are bound.
+    sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(limit)
         .bind(offset)
         .fetch_all(pool)
@@ -461,7 +463,9 @@ pub async fn search(
         where_clauses.join(" AND "),
         order
     );
-    sqlx::query_as(&sql)
+    // Audited: WHERE/ORDER fragments and the interval are fixed literals chosen by enum;
+    // the user query and limit are bound ($1/$2).
+    sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(query)
         .bind(limit)
         .fetch_all(pool)
