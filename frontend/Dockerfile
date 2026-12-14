@@ -14,6 +14,8 @@ RUN npm run build
 
 FROM node:22.24.0-alpine
 WORKDIR /app
+# Pull Alpine security updates even when the base layer is cached by the builder.
+RUN apk upgrade --no-cache
 ENV NODE_ENV=production
 COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/node_modules ./node_modules
